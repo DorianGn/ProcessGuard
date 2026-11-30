@@ -4,6 +4,15 @@ namespace ProcessGuard.Common.Models
 {
     public class ConfigItemWithProcessId : ConfigItem
     {
+        public bool UpdateRunningOnly { get; set; }
+
+        public static string SerializeUpdate(ConfigItem config)
+        {
+            var command = Newtonsoft.Json.Linq.JObject.FromObject(config);
+            command[nameof(UpdateRunningOnly)] = true;
+            return command.ToString(Newtonsoft.Json.Formatting.None);
+        }
+
         /// <summary>
         /// The processId of started process
         /// </summary>

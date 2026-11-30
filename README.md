@@ -12,7 +12,7 @@ With the ability to start a process from the Windows service, we can:
 
 1. Start a program with an interactive interface from a Windows service and restart it after it has been closed
 2. Set some programs to start automatically at boot
-3. For console applications, including but not limited to `java`, `dotnet`, `node`, etc., they can be deployed on Windows systems as no window like Windows services
+3. Run console applications such as `java`, `dotnet`, and `node` in the background without opening a console window
 
 ## ⚙Configuration Interface
 
@@ -36,7 +36,7 @@ Note: The configuration can take effect only after the service is started
 
 **Minimize:** For programs with an interactive interface, it can make it minimized to the taskbar when it starts, instead of popping up the interface as usual
 
-**NoWindow:** For console applications, enabling this item can make it start like a windows service, without displaying the console at all
+**Run in Background** runs the program as LocalSystem in Session 0 without a console window.
 
 
 

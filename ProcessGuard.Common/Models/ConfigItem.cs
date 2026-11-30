@@ -85,6 +85,23 @@ namespace ProcessGuard.Common.Models
             set { this.Set(ref this._noWindow, value); }
         }
 
+        private bool _startOnBoot = true;
+
+        public bool StartOnBoot
+        {
+            get { return _startOnBoot; }
+            set { this.Set(ref this._startOnBoot, value); }
+        }
+
+        private bool _runInBackground;
+
+        [Newtonsoft.Json.JsonProperty("StartBeforeLogin")]
+        public bool RunInBackground
+        {
+            get { return _runInBackground; }
+            set { this.Set(ref this._runInBackground, value); }
+        }
+
         private bool _started;
 
         /// <summary>

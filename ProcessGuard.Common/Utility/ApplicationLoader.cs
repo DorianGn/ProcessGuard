@@ -127,7 +127,7 @@ namespace ProcessGuard.Common.Utility
             IntPtr lpThreadAttributes, bool bInheritHandle, int dwCreationFlags, IntPtr lpEnvironment,
             string lpCurrentDirectory, ref STARTUPINFO lpStartupInfo, out PROCESS_INFORMATION lpProcessInformation);
 
-        [DllImport("advapi32.dll", EntryPoint = "DuplicateTokenEx")]
+        [DllImport("advapi32.dll", EntryPoint = "DuplicateTokenEx", SetLastError = true)]
         private extern static bool DuplicateTokenEx(IntPtr ExistingTokenHandle, uint dwDesiredAccess,
             IntPtr lpThreadAttributes, int TokenType,
             int ImpersonationLevel, ref IntPtr DuplicateTokenHandle);
@@ -161,6 +161,14 @@ namespace ProcessGuard.Common.Utility
         /// <returns>创建完成的进程信息</returns>
         public static bool StartProcessInSession0(string applicationFullPath, string startingDir, out PROCESS_INFORMATION procInfo, bool minimize = false, string commandLine = null, bool noWindow = false)
         {
+            return StartProcessInSession0(applicationFullPath, startingDir, out procInfo, out _, out _, minimize, commandLine, noWindow);
+        }
+
+        public static bool StartProcessInSession0(string applicationFullPath, string startingDir, out PROCESS_INFORMATION procInfo,
+            out string failedOperation, out int errorCode, bool minimize = false, string commandLine = null, bool noWindow = false)
+        {
+            failedOperation = null;
+            errorCode = 0;
             IntPtr hUserTokenDup = IntPtr.Zero;
             IntPtr hPToken = IntPtr.Zero;
             IntPtr pEnv = IntPtr.Zero;
@@ -176,12 +184,16 @@ namespace ProcessGuard.Common.Utility
                 if (WTSQueryUserToken(WTSGetActiveConsoleSessionId(), ref hPToken) == 0 &&
                     WTSQueryUserToken(GetSessionIdFromEnumerateSessions(), ref hPToken) == 0)
                 {
+                    errorCode = Marshal.GetLastWin32Error();
+                    failedOperation = nameof(WTSQueryUserToken);
                     return false;
                 }
 
                 // 复制当前用户的访问令牌，产生一个新令牌
                 if (!DuplicateTokenEx(hPToken, MAXIMUM_ALLOWED, IntPtr.Zero, (int)SECURITY_IMPERSONATION_LEVEL.SecurityIdentification, (int)TOKEN_TYPE.TokenPrimary, ref hUserTokenDup))
                 {
+                    errorCode = Marshal.GetLastWin32Error();
+                    failedOperation = nameof(DuplicateTokenEx);
                     return false;
                 }
 
@@ -202,6 +214,8 @@ namespace ProcessGuard.Common.Utility
                 // 创建新进程的环境变量
                 if (!CreateEnvironmentBlock(ref pEnv, hUserTokenDup, false))
                 {
+                    errorCode = Marshal.GetLastWin32Error();
+                    failedOperation = nameof(CreateEnvironmentBlock);
                     return false;
                 }
 
@@ -221,7 +235,8 @@ namespace ProcessGuard.Common.Utility
 
                 if (!result)
                 {
-                    Debug.WriteLine(Marshal.GetLastWin32Error());
+                    errorCode = Marshal.GetLastWin32Error();
+                    failedOperation = nameof(CreateProcessAsUser);
                 }
             }
             finally

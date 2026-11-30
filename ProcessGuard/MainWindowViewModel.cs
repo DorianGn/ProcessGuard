@@ -126,15 +126,20 @@ namespace ProcessGuard
             set { this.Set(ref this._isMinimize, value); }
         }
 
-        private bool _noWindow;
+        private bool _startOnBoot;
 
-        /// <summary>
-        /// 启动时是否不显示Window
-        /// </summary>
-        public bool NoWindow
+        public bool StartOnBoot
         {
-            get { return _noWindow; }
-            set { this.Set(ref this._noWindow, value); }
+            get { return _startOnBoot; }
+            set { this.Set(ref this._startOnBoot, value); }
+        }
+
+        private bool _runInBackground;
+
+        public bool RunInBackground
+        {
+            get { return _runInBackground; }
+            set { this.Set(ref this._runInBackground, value); }
         }
 
         /// <summary>

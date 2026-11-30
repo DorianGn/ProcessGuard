@@ -7,9 +7,13 @@
     <system:String x:Key="InputOrSelectTheFullPath">Input or select the full path</system:String>
     <system:String x:Key="SelectUsingFileExplorer">Select using file explorer</system:String>
     <system:String x:Key="ProcessName">Process Name</system:String>
+    <system:String x:Key="StartupOptions">Startup Options</system:String>
     <system:String x:Key="StartOnce">Start Once</system:String>
     <system:String x:Key="Minimize">Minimize</system:String>
-    <system:String x:Key="NoWindow">No Window</system:String>
+    <system:String x:Key="StartOnBoot">Start on Boot</system:String>
+    <system:String x:Key="StartOnBootDescription">Starts an enabled item when the Windows service starts.</system:String>
+    <system:String x:Key="RunInBackground">Run in Background</system:String>
+    <system:String x:Key="RunInBackgroundDescription">Runs as SYSTEM without signing in. The window is unavailable on the user desktop.</system:String>
     <system:String x:Key="Parameters">Parameters</system:String>
     <system:String x:Key="CanBeLeftBlank">Can be left blank</system:String>
     <system:String x:Key="ConfirmAdd">Confirm Add</system:String>

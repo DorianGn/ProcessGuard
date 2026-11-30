@@ -147,6 +147,11 @@
       <Project>{88ba32a1-946e-425c-a2d7-8a4345ad90ef}</Project>
       <Name>ProcessGuard.Common</Name>
     </ProjectReference>
+    <ProjectReference Include="..\ProcessGuardService\ProcessGuardService.csproj">
+      <Project>{cee80e8a-5787-4103-a639-a0d236fd1190}</Project>
+      <Name>ProcessGuardService</Name>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>
@@ -156,8 +161,7 @@
   <PropertyGroup>
     <PostBuildEvent>rd /s /q "output"&amp;
 mkdir output&amp;
-set ILMergeConsolePath=$(SolutionDir)packages\ILRepack.2.0.18\tools\ILRepack.exe&amp;
-%25ILMergeConsolePath%25  /out:output\ProcessGuard.exe ^
+"$(MSBuildProjectDirectory)\..\packages\ILRepack.2.0.18\tools\ILRepack.exe" /out:output\ProcessGuard.exe ^
 ProcessGuard.exe ^
 Microsoft.Xaml.Behaviors.dll ^
 ControlzEx.dll ^

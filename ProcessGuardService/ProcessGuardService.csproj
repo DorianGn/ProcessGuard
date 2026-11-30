@@ -8,7 +8,7 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>ProcessGuardService</RootNamespace>
     <AssemblyName>ProcessGuardService</AssemblyName>
-    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
@@ -63,6 +63,12 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <Reference Include="log4net">
+      <HintPath>..\packages\log4net.3.6.0\lib\net462\log4net.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="ServiceInstaller.resx">
@@ -76,10 +82,13 @@
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <PropertyGroup>
-    <PostBuildEvent>set ILMergeConsolePath=$(SolutionDir)packages\ILRepack.2.0.18\tools\ILRepack.exe&amp;
-%25ILMergeConsolePath%25  /out:$(SolutionDir)\ProcessGuard\Resources\ProcessGuardService.exe ProcessGuardService.exe Newtonsoft.Json.dll ProcessGuard.Common.dll&amp;
-del $(SolutionDir)\ProcessGuard\Resources\*.pdb&amp;
-del $(SolutionDir)\ProcessGuard\Resources\*.config</PostBuildEvent>
-  </PropertyGroup>
+  <Target Name="PackageService" AfterTargets="Build">
+    <PropertyGroup>
+      <ServiceResourceDirectory>$(MSBuildProjectDirectory)\..\ProcessGuard\Resources</ServiceResourceDirectory>
+      <ServiceLoggingAssembly Condition="'$(Configuration)' == 'Debug'">log4net.dll</ServiceLoggingAssembly>
+    </PropertyGroup>
+    <MakeDir Directories="$(ServiceResourceDirectory)" />
+    <Exec WorkingDirectory="$(TargetDir)"
+          Command="&quot;$(MSBuildProjectDirectory)\..\packages\ILRepack.2.0.18\tools\ILRepack.exe&quot; /ndebug /out:&quot;$(ServiceResourceDirectory)\ProcessGuardService.exe&quot; &quot;$(TargetFileName)&quot; Newtonsoft.Json.dll ProcessGuard.Common.dll $(ServiceLoggingAssembly)" />
+  </Target>
 </Project>

@@ -76,6 +76,8 @@ namespace ProcessGuard
                     var dialog = new CustomDialog(this.MetroDialogOptions) { Content = this.Resources["CustomAddDialog"], Title = string.Empty };
                     _mainWindowViewModel.SelectedId = Guid.NewGuid().ToString("N");
                     _mainWindowViewModel.Started = false;
+                    _mainWindowViewModel.StartOnBoot = true;
+                    _mainWindowViewModel.RunInBackground = false;
                     _mainWindowViewModel.IsNew = true;
 
                     await this.ShowMetroDialogAsync(dialog);
@@ -151,7 +153,8 @@ namespace ProcessGuard
 
             if (currentRow != null)
             {
-                currentRow.Started = !currentRow.Started;
+                var action = (sender as Button)?.Tag as string;
+                currentRow.Started = action == "Start" || (action != "Stop" && !currentRow.Started);
                 ConfigHelper.SaveConfigs(_mainWindowViewModel.ConfigItems);
                 SendCommandToService(currentRow);
             }
@@ -176,7 +179,8 @@ namespace ProcessGuard
                 _mainWindowViewModel.SeletedProcessName = currentRow.ProcessName;
                 _mainWindowViewModel.IsOnlyOpenOnce = currentRow.OnlyOpenOnce;
                 _mainWindowViewModel.IsMinimize = currentRow.Minimize;
-                _mainWindowViewModel.NoWindow = currentRow.NoWindow;
+                _mainWindowViewModel.StartOnBoot = currentRow.StartOnBoot;
+                _mainWindowViewModel.RunInBackground = currentRow.RunInBackground;
                 _mainWindowViewModel.Started = currentRow.Started;
                 _mainWindowViewModel.IsNew = false;
 
@@ -432,7 +436,7 @@ namespace ProcessGuard
         /// Send command to service to control the process
         /// </summary>
         /// <param name="config"></param>
-        private void SendCommandToService(ConfigItem config)
+        private void SendCommandToService(ConfigItem config, bool updateOnly = false)
         {
             if (_mainWindowViewModel.IsRun != true)
             {
@@ -445,7 +449,7 @@ namespace ProcessGuard
                     client.Connect(1000);
                     using (var writer = new StreamWriter(client))
                     {
-                        writer.WriteLine(config.Serialize());
+                        writer.WriteLine(updateOnly ? ConfigItemWithProcessId.SerializeUpdate(config) : config.Serialize());
                     }
                 }
                 catch (Exception)
@@ -479,13 +483,9 @@ namespace ProcessGuard
                             config.ProcessName = _mainWindowViewModel.SeletedProcessName;
                             config.OnlyOpenOnce = _mainWindowViewModel.IsOnlyOpenOnce;
                             config.Minimize = _mainWindowViewModel.IsMinimize;
-                            config.NoWindow = _mainWindowViewModel.NoWindow;
+                            config.StartOnBoot = _mainWindowViewModel.StartOnBoot;
+                            config.RunInBackground = _mainWindowViewModel.RunInBackground;
                             config.Started = _mainWindowViewModel.Started;
-
-                            if (config.Started)
-                            {
-                                SendCommandToService(config);
-                            }
                         }
                         else
                         {
@@ -497,12 +497,17 @@ namespace ProcessGuard
                                 ProcessName = _mainWindowViewModel.SeletedProcessName,
                                 OnlyOpenOnce = _mainWindowViewModel.IsOnlyOpenOnce,
                                 Minimize = _mainWindowViewModel.IsMinimize,
-                                NoWindow = _mainWindowViewModel.NoWindow,
+                                StartOnBoot = _mainWindowViewModel.StartOnBoot,
+                                RunInBackground = _mainWindowViewModel.RunInBackground,
                                 Started = _mainWindowViewModel.Started,
                             });
                         }
 
                         ConfigHelper.SaveConfigs(_mainWindowViewModel.ConfigItems);
+                        if (config?.Started == true)
+                        {
+                            SendCommandToService(config, updateOnly: true);
+                        }
                         await this.HideMetroDialogAsync(dialog);
                     }
                     break;

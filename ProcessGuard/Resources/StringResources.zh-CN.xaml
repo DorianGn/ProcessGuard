@@ -7,9 +7,13 @@
     <system:String x:Key="InputOrSelectTheFullPath">填写或者选取完整路径</system:String>
     <system:String x:Key="SelectUsingFileExplorer">使用文件资源管理器进行选取</system:String>
     <system:String x:Key="ProcessName">进程名称</system:String>
+    <system:String x:Key="StartupOptions">启动选项</system:String>
     <system:String x:Key="StartOnce">仅启动一次</system:String>
     <system:String x:Key="Minimize">最小化</system:String>
-    <system:String x:Key="NoWindow">无窗应用</system:String>
+    <system:String x:Key="StartOnBoot">开机启动</system:String>
+    <system:String x:Key="StartOnBootDescription">已启用的守护项随 Windows 服务启动。</system:String>
+    <system:String x:Key="RunInBackground">后台启动</system:String>
+    <system:String x:Key="RunInBackgroundDescription">以 SYSTEM 账户在后台运行，无需登录。程序窗口不会显示在用户桌面。</system:String>
     <system:String x:Key="Parameters">启动参数</system:String>
     <system:String x:Key="CanBeLeftBlank">可为空</system:String>
     <system:String x:Key="ConfirmAdd">确认添加</system:String>
